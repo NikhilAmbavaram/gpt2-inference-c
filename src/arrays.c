@@ -12,7 +12,7 @@ float max(const float *a, int n);
 void  scale(float *a, int n, float factor);
 void  copy(float *dst, const float *src, int n);
 
-int main() {
+int main(void) {
     float a[5] = {3, 1, 4, 1, 5};
     float b[5];
     int length = sizeof(a) / sizeof(a[0]);
