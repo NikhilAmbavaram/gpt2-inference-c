@@ -1,6 +1,6 @@
 /**
- * @file hello.c
- * @brief Prints hello world
+ * @file arrays.c
+ * @brief Array helper tools
  */
 
 #include <stdio.h>
