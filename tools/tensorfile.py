@@ -1,4 +1,4 @@
-//Read and write the project's tensor file format.
+#Read and write the project's tensor file format.
 
 import numpy as np
 

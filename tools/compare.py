@@ -1,16 +1,5 @@
-"""Compare the C program's output file with NumPy's reference answer.
+#Compare the C program's output file with NumPy's reference answer.
 
-Usage:
-    python tools/compare.py OUT.bin REF.npy [--tol 1e-4]
-
-Prints max abs error, the largest absolute value in the reference, and
-normalized error = max abs error / largest reference value. Exits 0 and prints
-PASS if normalized error < tol, otherwise prints FAIL and exits 1.
-
-Why divide by the largest value: it works for every kernel, including softmax,
-whose outputs are mostly near zero (dividing by the average size there would
-make correct float32 results look wrong).
-"""
 import argparse
 import os
 import sys

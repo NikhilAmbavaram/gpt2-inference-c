@@ -1,14 +1,5 @@
-"""Make random inputs plus NumPy's correct answer for one kernel test.
+#Make random inputs plus NumPy's correct answer for one kernel test.
 
-Usage (run from the project folder, inside the venv):
-    python tools/make_case.py matmul M K N [--seed 0]
-    python tools/make_case.py softmax R C [--seed 0]
-    python tools/make_case.py layernorm R C [--seed 0]
-    python tools/make_case.py gelu N [--seed 0]
-
-Inputs go to data/<op>_*.bin in the tensor format. The correct answer goes to
-data/<op>_ref.npy, computed in float64 from the exact float32 inputs the C code reads.
-"""
 import argparse
 import os
 import sys
