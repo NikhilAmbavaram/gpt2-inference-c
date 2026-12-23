@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
         printf(", %d", shape[i]);
         s *= shape[i];
     }
-    printf("], %d values\n", s);
+    printf("], %zu values\n", s);
     if (s >= 10){
         printf("First values: ");
         for (int i = 0; i < 10; i++){
@@ -29,7 +29,7 @@ int main(int argc, char **argv) {
     }
     else{
         printf("First values: ");
-        for (int i = 0; i < s; i++){
+        for (size_t i = 0; i < s; i++){
             printf("%f ", data[i]);
         }
     }

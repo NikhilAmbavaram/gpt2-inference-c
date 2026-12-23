@@ -45,7 +45,7 @@ int main(int argc, char **argv) {
     }
     matmul(r, A, B, NULL, M, K, N);
     int out_shape[4] = {M, N};
-    if (write_tensor(argv[3], r, 2, out_shape) != 1){
+    if (write_tensor(argv[3], r, 2, out_shape) != 0){
         free (A);
         free (B);
         free (r);
