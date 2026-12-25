@@ -15,3 +15,19 @@ void matmul(float *out, const float *A, const float *B, const float *bias, int M
         }
     }
 }
+
+void matmul_ikj(float *out, const float *A, const float *B, const float *bias, int M, int K, int N) {
+    for (int i = 0; i < M; i++) {
+        float *row = &out[i*N];
+        for (int j = 0; j < N; j++) {
+            row[j] = (bias == NULL) ? 0.0f : bias[j];
+        }
+        for (int k = 0; k < K; k++) {
+            float a = A[i*K + k];
+            const float *brow = &B[k*N];
+            for (int j = 0; j < N; j++) {
+                row[j] += a * brow[j];
+            }
+        }
+    }
+}
