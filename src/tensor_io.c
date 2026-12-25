@@ -98,3 +98,16 @@ int write_tensor(const char *path, const float *data, int ndim, const int shape[
     }
     return 0;
 }
+
+int load_tensor(const char *path, Tensor *t) {
+    t->data = read_tensor(path, &t->ndim, t->shape);
+    if (t->data == NULL) {
+        return -1;
+    }
+    return 0;
+}
+
+void free_tensor(Tensor *t){
+    free(t->data);
+    t->data = NULL;
+}
