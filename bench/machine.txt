@@ -1,0 +1,5 @@
+Model name:                              AMD Ryzen 5 5600G with Radeon Graphics
+cores: 12
+Mem:           6.7Gi       1.6Gi       4.8Gi       7.1Mi       523Mi       5.2Gi
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+6.18.58.1-microsoft-standard-WSL2
