@@ -13,4 +13,7 @@ void softmax_rows(float *out, const float *x, int R, int C);
 void layernorm_rows(float *out, const float *x, const float *gamma, const float *beta,
                     int R, int C, float eps);
 
+// GELU (tanh form, as GPT-2 uses) of each of the n values in x, written to out. out may equal x.
+void gelu(float *out, const float *x, int n);
+
 #endif

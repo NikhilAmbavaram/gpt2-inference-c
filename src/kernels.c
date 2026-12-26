@@ -72,3 +72,11 @@ void layernorm_rows(float *out, const float *x, const float *gamma, const float 
         }
     }
 }
+
+void gelu(float *out, const float *x, int n){
+    float c = 0.7978845608f;
+    for (int i = 0; i < n; i++){
+        float v = x[i];
+        out[i] = 0.5f*v*(1.0f + tanhf(c*(v + 0.044715f*v*v*v)));
+    }
+}
