@@ -6,4 +6,7 @@ void matmul(float *out, const float *A, const float *B, const float *bias, int M
 
 void matmul_ikj(float *out, const float *A, const float *B, const float *bias, int M, int K, int N);
 
+// Softmax of each row of x [R, C], written to out [R, C]. out may be the same array as x.
+void softmax_rows(float *out, const float *x, int R, int C);
+
 #endif

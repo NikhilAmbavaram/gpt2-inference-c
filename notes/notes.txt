@@ -1,0 +1,1 @@
+Without max subtraction in softmax_rows, • In float32, expf of anything above about 88.7 is infinity. For [1000, 1001, 1002] you get infinity divided by infinity, which is NaN (“not a number”), and the NaN spreads through everything after it.

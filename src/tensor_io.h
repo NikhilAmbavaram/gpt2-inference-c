@@ -21,4 +21,5 @@ int load_tensor(const char *path, Tensor *t);
 // Frees t->data and sets it to NULL.
 void free_tensor(Tensor *t);
 
+
 #endif
