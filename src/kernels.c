@@ -52,3 +52,23 @@ void softmax_rows(float *out, const float *x, int R, int C){
         }
     }
 }
+
+// Layer norm of each row of x [R, C]. gamma and beta have C values. out may equal x.
+void layernorm_rows(float *out, const float *x, const float *gamma, const float *beta, int R, int C, float eps){
+    for (int i = 0; i < R; i++){
+        float mean = 0;
+        for (int j = 0; j < C; j++){
+            mean += x[i*C+j];
+        }
+        mean = mean/C;
+        float var = 0;
+        for (int j = 0; j < C; j++){
+            var += (x[i*C+j] - mean)*(x[i*C+j] - mean);
+        }
+        var = var/C;
+        float inv_std = 1/sqrtf(var + eps);
+        for (int j = 0; j<C; j++){
+            out[i*C+j] = (x[i*C+j] - mean)*inv_std*gamma[j]+beta[j];
+        }
+    }
+}

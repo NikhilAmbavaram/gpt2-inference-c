@@ -9,4 +9,8 @@ void matmul_ikj(float *out, const float *A, const float *B, const float *bias, i
 // Softmax of each row of x [R, C], written to out [R, C]. out may be the same array as x.
 void softmax_rows(float *out, const float *x, int R, int C);
 
+// Layer norm of each row of x [R, C]. gamma and beta have C values. out may equal x.
+void layernorm_rows(float *out, const float *x, const float *gamma, const float *beta,
+                    int R, int C, float eps);
+
 #endif
