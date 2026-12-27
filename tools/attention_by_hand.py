@@ -47,6 +47,36 @@ def attention(X, Wq, Wk, Wv):
 
     return weights, out
 
+def causal_self_attention(x, w_attn, b_attn, w_proj, b_proj, n_head, return_parts=False):
+    """x [T, C], w_attn [C, 3C], b_attn [3C], w_proj [C, C], b_proj [C]. Returns [T, C]. 
+       If return_parts, also returns a dict of q, k, v, scores, weights, merged."""
+    qkv = x @ w_attn + b_attn
+    q, k, v = np.split(qkv, 3, axis=-1)
+
+    T = q.shape[0]
+    C = x.shape[1]
+    head_dim = C // n_head
+
+    q = q.reshape(T, n_head, head_dim).transpose(1, 0, 2)
+    k = k.reshape(T, n_head, head_dim).transpose(1, 0, 2)
+    v = v.reshape(T, n_head, head_dim).transpose(1, 0, 2)
+
+    scores = (q @ k.transpose(0,2,1)) / np.sqrt(head_dim)
+
+    future = np.triu(np.ones((T, T)), k=1).astype(bool)
+    masked = np.where(future, -np.inf, scores)
+
+    e = np.exp(masked - masked.max(axis=-1, keepdims=True))
+    weights = e / e.sum(axis=-1, keepdims=True)
+
+    out = weights @ v
+    merged = out.transpose(1, 0, 2).reshape(T, C)
+    out = merged @ w_proj + b_proj
+
+    if return_parts:
+        return out, {"q": q, "k": k, "v": v, "scores": scores, "weights": weights, "merged": merged}
+    else:
+        return out
 
 def check(name, got, want):
     ok = np.allclose(got, want, atol=1e-3)
