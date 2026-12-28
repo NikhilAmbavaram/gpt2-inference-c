@@ -1,5 +1,7 @@
 #include <math.h>
 #include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include "kernels.h"
 
 void matmul(float *out, const float *A, const float *B, const float *bias, int M, int K, int N) {
@@ -79,4 +81,75 @@ void gelu(float *out, const float *x, int n){
         float v = x[i];
         out[i] = 0.5f*v*(1.0f + tanhf(c*(v + 0.044715f*v*v*v)));
     }
+}
+
+// Causal attention for one head. q, k, v and out are each [T, hs], row-major.
+void attention_head(float *out, const float *q, const float *k, const float *v, int T, int hs){
+    float scale = 1/sqrtf(hs);
+    float *scores = malloc(T*sizeof(*scores));
+    if (scores == NULL){
+        fprintf(stderr, "Ran out of space\n");
+        return;
+    }
+    for (int i = 0; i < T; i++){
+        for (int j = 0; j <= i; j++){
+            float dot = 0;
+            for (int d = 0; d < hs; d++){
+                dot += q[i*hs+d] * k[j*hs+d];
+            }
+            scores[j] = dot*scale;
+        }
+
+        softmax_rows(scores, scores, 1, i+1);
+
+        for (int d = 0; d < hs; d++){
+            float sum = 0;
+            for (int j = 0; j <= i; j++){
+                sum += scores[j] * v[j*hs+d];
+            }
+            out[i*hs+d] = sum;
+        }
+    }
+    free(scores);
+}
+
+// Causal multi-head attention. qkv is [T, 3C]; each row is laid out [ q | k | v ].
+// out is [T, C]. hs = C / n_head; head h uses columns h*hs to h*hs + hs - 1 of q, k and v.
+void attention(float *out, const float *qkv, int T, int C, int n_head){
+    int hs = C/n_head;
+    float scale = 1/sqrtf(hs);
+    float *scores = malloc(T*sizeof(*scores));
+    if (scores == NULL){
+        fprintf(stderr, "Ran out of space");
+        return;
+    }
+
+    for (int h = 0; h < n_head; h++){
+        for (int i = 0; i < T; i++){
+            const float *qi = qkv + i*3*C + h*hs;
+            float *oi = out + i*C + h*hs;
+
+            for (int j = 0; j <=i; j++){
+                const float *kj = qkv + j*3*C + C + h*hs;
+                float dot = 0;
+                for (int d = 0; d < hs; d++){
+                    dot += qi[d] * kj[d];
+                }
+                scores[j] = dot * scale;
+            }
+
+            softmax_rows(scores, scores, 1, i+1);
+
+            for (int d = 0; d < hs; d++){
+                float sum = 0;
+                for (int j = 0; j <= i; j++){
+                    const float *vj = qkv + j*3*C + 2*C + h*hs;
+                    sum += scores[j]*vj[d];
+                }
+                oi[d] = sum;
+            }
+        }
+    }
+
+    free(scores);
 }

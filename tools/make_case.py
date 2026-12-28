@@ -8,6 +8,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tensorfile import save  # noqa: E402
+from ref_attention import causal_self_attention  # noqa: E402  (your Day 11 reference)
 
 DATA = "data"
 
@@ -56,11 +57,34 @@ def case_gelu(rng, N):
     return {"x": x.shape}, ref
 
 
+def case_attention(rng, T, C, n_head):
+    if C % n_head != 0:
+        sys.exit(f"C = {C} doesn't split evenly into {n_head} heads")
+    if T > C:
+        sys.exit(f"T = {T} can't be bigger than C = {C} for this case")
+    qkv = rng.standard_normal((T, 3 * C)).astype(np.float32)
+    save(f"{DATA}/attention_qkv.bin", qkv)
+    # Your Day 11 function takes x and w_attn, not qkv. To feed it exactly this qkv:
+    # x is T one-hot rows ([1,0,0..], [0,1,0..], ...), and w_attn's first T rows are qkv,
+    # so x @ w_attn picks out each qkv row unchanged (only multiplies by 1 and adds of 0).
+    x = np.eye(T, C)
+    w_attn = np.zeros((C, 3 * C))
+    w_attn[:T] = f64(qkv)
+    _, parts = causal_self_attention(x, w_attn, np.zeros(3 * C), np.eye(C), np.zeros(C),
+                                     n_head, return_parts=True)
+    # For debugging: head 0's scores (before the mask) and weights, each [T, T].
+    np.save(f"{DATA}/attention_scores0.npy", parts["scores"][0])
+    np.save(f"{DATA}/attention_weights0.npy", parts["weights"][0])
+    ref = parts["merged"]  # before c_proj: your C attention() stops there
+    return {"qkv": qkv.shape}, ref
+
+
 CASES = {
     "matmul": (case_matmul, ["M", "K", "N"]),
     "softmax": (case_softmax, ["R", "C"]),
     "layernorm": (case_layernorm, ["R", "C"]),
     "gelu": (case_gelu, ["N"]),
+    "attention": (case_attention, ["T", "C", "n_head"]),
 }
 
 

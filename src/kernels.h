@@ -16,4 +16,11 @@ void layernorm_rows(float *out, const float *x, const float *gamma, const float 
 // GELU (tanh form, as GPT-2 uses) of each of the n values in x, written to out. out may equal x.
 void gelu(float *out, const float *x, int n);
 
+// Causal attention for one head. q, k, v and out are each [T, hs], row-major.
+void attention_head(float *out, const float *q, const float *k, const float *v, int T, int hs);
+
+// Causal multi-head attention. qkv is [T, 3C]; each row is laid out [ q | k | v ].
+// out is [T, C]. hs = C / n_head; head h uses columns h*hs to h*hs + hs - 1 of q, k and v.
+void attention(float *out, const float *qkv, int T, int C, int n_head);
+
 #endif
